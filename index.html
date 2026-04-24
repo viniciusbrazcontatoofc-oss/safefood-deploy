@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeFood - Transparência Alimentar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus+Jakarta+Sans', sans-serif; background-color: #FFFFFF; color: #000000; overflow-x: hidden; }
+        .flat-border { border: 2px solid #000000; }
+        .safe-yellow { background-color: #f6a61e; }
+        .text-yellow { color: #f6a61e; }
+        
+        /* Filtros Estilo iFood */
+        .filter-scroll::-webkit-scrollbar { display: none; }
+        .filter-chip {
+            flex: 0 0 auto;
+            padding: 10px 20px;
+            border-radius: 14px;
+            border: 1.5px solid #000000;
+            font-weight: 800;
+            font-size: 13px;
+            transition: all 0.2s;
+            background: white;
+        }
+        .filter-chip.active { background-color: #f6a61e; }
+
+        /* Scanner e Animação */
+        #camera-container {
+            position: relative;
+            width: 100%;
+            height: 60vh;
+            background: #000;
+            border-radius: 0 0 40px 40px;
+            overflow: hidden;
+        }
+        .scan-line {
+            width: 100%;
+            height: 4px;
+            background: #f6a61e;
+            position: absolute;
+            top: 0;
+            animation: scan 3s infinite linear;
+            box-shadow: 0 0 15px #f6a61e;
+        }
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+    </style>
+</head>
+<body class="max-w-md mx-auto shadow-2xl min-h-screen border-x-2 border-black">
+
+    <!-- HEADER: Nome no canto superior direito retorna ao início -->
+    <header class="p-4 flex justify-between items-center sticky top-0 bg-white z-50 border-b-2 border-black">
+        <div class="flex gap-4 text-[10px] font-black uppercase">
+            <button onclick="showPage('dashboard')" class="hover:underline">Dashboard Gestor</button>
+            <button onclick="showPage('about')" class="hover:underline">Sobre</button>
+        </div>
+        <h1 onclick="showPage('validation')" class="font-black text-2xl cursor-pointer tracking-tighter">
+            SAFE<span class="text-yellow">FOOD</span>
+        </h1>
+    </header>
+
+    <!-- 1. TELA DE VALIDAÇÃO (SCANNER + BUSCA) -->
+    <section id="page-validation" class="block">
+        <div class="p-6">
+            <label class="block text-[10px] font-black uppercase mb-2 tracking-widest text-gray-400">Acesso Sem QR Code</label>
+            <select onchange="selectRestaurant(this.value)" class="w-full p-4 flat-border rounded-2xl font-black bg-white outline-none appearance-none cursor-pointer">
+                <option value="">SELECIONAR RESTAURANTE...</option>
+                <option value="tullio">La Cucina di Tullio Santini</option>
+                <option value="mirai">Mirai Restaurante Japonês</option>
+                <option value="pinguim">Choperia Pinguim</option>
+                <option value="cabana">Cabaña Restaurante Argentino</option>
+            </select>
+        </div>
+
+        <div id="camera-container">
+            <div class="scan-line"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <div class="w-64 h-64 border-4 border-[#f6a61e] rounded-3xl opacity-50"></div>
+            </div>
+            <div class="absolute bottom-10 w-full text-center px-8">
+                <p class="text-white font-black text-xs uppercase bg-black py-3 rounded-xl border border-white">
+                    Aponte para o QR Code na mesa
+                </p>
+            </div>
+        </div>
+
+        <div class="p-8 text-center">
+            <h3 class="font-black text-lg mb-4 italic">Nossos Pilares de Auditoria:</h3>
+            <div class="grid grid-cols-1 gap-2 text-left">
+                <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-black/10">
+                    <span class="text-xl">📋</span>
+                    <p class="text-xs font-bold uppercase">Processos e Organização</p>
+                </div>
+                <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-black/10">
+                    <span class="text-xl">✨</span>
+                    <p class="text-xs font-bold uppercase">Limpeza e Higienização</p>
+                </div>
+                <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-black/10">
+                    <span class="text-xl">🌱</span>
+                    <p class="text-xs font-bold uppercase">Sustentabilidade e Recursos</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. PÁGINA DO RESTAURANTE (CARDÁPIO SEGURO) -->
+    <section id="page-restaurant" class="hidden">
+        <div class="p-6 border-b-2 border-black">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h2 id="res-name" class="text-3xl font-black tracking-tighter leading-none">Restaurante</h2>
+                    <p class="text-xs font-bold text-gray-500 mt-2 uppercase tracking-tighter">Selo validado em 24/04/2026</p>
+                </div>
+                <div class="bg-[#f6a61e] flat-border p-2 rounded-xl text-center min-w-[70px]">
+                    <p class="text-[8px] font-black leading-none">SCORE</p>
+                    <p class="text-xl font-black leading-none">9.8</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros Horizontais (Foco em restrição) -->
+        <div class="filter-scroll flex overflow-x-auto gap-2 px-6 py-4 bg-white sticky top-16 z-40 border-b border-black/10">
+            <!-- Dinâmico via JS -->
+        </div>
+
+        <!-- Lista de Pratos -->
+        <div id="dishes-container" class="p-6 space-y-8 pb-20">
+            <!-- Dinâmico via JS -->
+        </div>
+    </section>
+
+    <!-- 3. DASHBOARD GESTOR (NOVA ESTRUTURA POR PILARES) -->
+    <section id="page-dashboard" class="hidden p-6">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-black italic underline decoration-4 decoration-[#f6a61e]">Dashboard Gestor</h2>
+            <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+        </div>
+
+        <div class="space-y-6">
+            <!-- Pilares de Auditoria como Categorias -->
+            <div class="flat-border p-5 rounded-3xl">
+                <h3 class="font-black text-sm uppercase mb-4 flex items-center gap-2">
+                    <span class="bg-black text-white px-2 py-1 rounded">01</span> Processos e Organização
+                </h3>
+                <div class="flex items-center gap-3 p-3 bg-green-50 rounded-xl">
+                    <div class="w-5 h-5 flat-border bg-black rounded flex items-center justify-center text-white text-[10px]">✓</div>
+                    <p class="text-xs font-bold">Fluxo de estoque validado</p>
+                </div>
+            </div>
+
+            <div class="flat-border p-5 rounded-3xl">
+                <h3 class="font-black text-sm uppercase mb-4 flex items-center gap-2">
+                    <span class="bg-black text-white px-2 py-1 rounded">02</span> Limpeza e Higienização
+                </h3>
+                <div class="flex items-center gap-3 p-3 bg-yellow-50 rounded-xl border-l-4 border-yellow-500">
+                    <div class="w-5 h-5 flat-border bg-white rounded"></div>
+                    <p class="text-xs font-bold text-yellow-700">Ponto Crítico: Higienizar dutos de ar</p>
+                </div>
+            </div>
+
+            <div class="flat-border p-5 rounded-3xl">
+                <h3 class="font-black text-sm uppercase mb-4 flex items-center gap-2">
+                    <span class="bg-black text-white px-2 py-1 rounded">03</span> Sustentabilidade e Gestão
+                </h3>
+                <div class="flex items-center gap-3 p-3 bg-green-50 rounded-xl">
+                    <div class="w-5 h-5 flat-border bg-black rounded flex items-center justify-center text-white text-[10px]">✓</div>
+                    <p class="text-xs font-bold">Gestão de resíduos orgânicos 100%</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. PÁGINA SOBRE (MISSÃO ATUALIZADA) -->
+    <section id="page-about" class="hidden p-8 pb-20">
+        <h2 class="text-4xl font-black mb-8 leading-none tracking-tighter">Nossa <span class="text-yellow italic">Missão</span></h2>
+        <div class="text-base font-bold leading-relaxed space-y-6 text-justify">
+            <p>
+                Acreditamos que segurança alimentar não deve ser invisível, ela precisa ser clara, verificável e acessível a todos. Existimos para dar voz a quem convive com restrições alimentares e para oferecer ferramentas reais aos restaurantes que tratam a confiança como prioridade. [1, 2]
+            </p>
+            <p class="bg-black text-white p-4 rounded-2xl rotate-1">
+                Transformamos auditorias complexas em informações simples, públicas e transparentes. Cada QR Code em uma mesa deixa de ser apenas um detalhe e passa a ser um compromisso visível com a integridade, a segurança e o respeito ao cliente.
+            </p>
+        </div>
+    </section>
+
+    <script>
+        const restrictions = ["Glúten", "Lactose", "Proteína do Leite", "Ovo", "Amendoim", "Castanhas", "Soja", "Peixe", "Frutos do Mar", "Gergelim", "Sulfitos", "Milho", "Vegano", "Vegetariano", "Halal", "Kosher"];
+
+        const dishes = [
+            { name: "Gôndola Di Tullio", res: "tullio", safety: 98, img: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=400", tags: ["Glúten", "Lactose", "Ovo", "Vegetariano"], alert: "Cozinha com traços de nozes." },
+            { name: "Combinado Mirai 30", res: "mirai", safety: 100, img: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=400", tags: ["Peixe", "Frutos do Mar", "Glúten", "Halal"], alert: "Auditado: Área de peixe isolada." },
+            { name: "Ancho Premium Cabaña", res: "cabana", safety: 85, img: "https://images.unsplash.com/photo-1546241072-48010ad28c2c?w=400", tags: ["Kosher", "Milho"], alert: "Utensílios de carne compartilhados." },
+            { name: "Bowl Vegano Ribeirão", res: "pinguim", safety: 99, img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400", tags: ["Vegano", "Vegetariano", "Soja", "Amendoim"], alert: "Certificado: Cozinha 100% vegetal." }
+        ];
+
+        function renderFilters() {
+            const container = document.querySelector('.filter-scroll');
+            restrictions.forEach(tag => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-chip';
+                btn.innerText = tag;
+                btn.onclick = () => { btn.classList.toggle('active'); toggleFilter(tag); };
+                container.appendChild(btn);
+            });
+        }
+
+        let activeFilters = [];
+        function toggleFilter(tag) {
+            activeFilters.includes(tag) ? activeFilters = activeFilters.filter(t => t !== tag) : activeFilters.push(tag);
+            renderDishes();
+        }
+
+        function renderDishes() {
+            const container = document.getElementById('dishes-container');
+            container.innerHTML = '';
+            const filtered = activeFilters.length === 0 ? dishes : dishes.filter(d => activeFilters.some(f => d.tags.includes(f)));
+
+            filtered.forEach(d => {
+                const color = d.safety >= 90 ? 'text-green-500' : (d.safety >= 50 ? 'text-[#f6a61e]' : 'text-red-500');
+                container.innerHTML += `
+                    <div class="flat-border rounded-3xl overflow-hidden shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                        <img src="${d.img}" class="w-full h-40 object-cover border-b-2 border-black">
+                        <div class="p-4 bg-white flex justify-between items-center">
+                            <div>
+                                <h4 class="font-black text-sm uppercase leading-tight">${d.name}</h4>
+                                <p class="text-[10px] font-black text-[#f6a61e] mt-1 tracking-tighter italic underline">! ${d.alert}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[8px] font-black text-gray-400 uppercase leading-none">Segurança</p>
+                                <p class="text-2xl font-black ${color}">${d.safety}%</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function selectRestaurant(val) {
+            if(!val) return;
+            const names = { tullio: "La Cucina di Tullio Santini", mirai: "Mirai Japonês", pinguim: "Choperia Pinguim", cabana: "Cabaña Argentino" };
+            document.getElementById('res-name').innerText = names[val];
+            showPage('restaurant');
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('page-' + id).classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        window.onload = () => { renderFilters(); renderDishes(); };
+    </script>
+</body>
+</html>
